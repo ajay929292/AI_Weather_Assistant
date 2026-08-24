@@ -1,0 +1,12 @@
+Problem Statement: AI-Powered Weather Agent Using n8n and Cursor
+The objective is to build a single AI Agent workflow in n8n, developed with the assistance of Cursor, that can provide users with real-time weather information based on a location entered in their prompt.
+The AI Agent should understand natural-language queries such as “What is the weather in Mumbai?” or “Tell me today’s weather in Bangalore,” identify the requested location, retrieve the latest weather data from a weather API or service, and return a clear, user-friendly response.
+The solution should use one centralized AI Agent workflow in n8n to handle the complete interaction, including:
+Accepting a natural-language prompt from the user.
+Identifying and extracting the location from the prompt.
+Calling an external weather service/API to retrieve current weather information.
+Processing the weather data through the AI Agent.
+Returning relevant information such as temperature, weather conditions, humidity, wind speed, and other useful details.
+Handling invalid, missing, or unsupported locations gracefully.
+The goal is to demonstrate how n8n, an AI Agent, external APIs, and Cursor-assisted development can be combined to create a simple, automated, conversational weather-information system.
+

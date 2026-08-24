@@ -1,0 +1,33 @@
+{
+  "name": "04-weather-assistant",
+  "version": "1.0.0",
+  "description": "AI-Powered Conversational Weather Agent built on n8n with LangChain AI Agent and OpenWeatherMap API using Groq gpt-oss-120b",
+  "main": "scripts/test_weather_api.js",
+  "scripts": {
+    "start": "npx n8n start",
+    "n8n": "npx n8n",
+    "serve": "node scripts/serve.js",
+    "demo": "node scripts/serve.js",
+    "test": "node scripts/run_qa_tests.js",
+    "test:qa": "node scripts/run_qa_tests.js",
+    "test:weather": "node scripts/test_weather_api.js",
+    "test:groq": "node scripts/test_groq_api.js",
+    "test:openai": "node scripts/test_openai_api.js",
+    "test:gemini": "node scripts/test_gemini_api.js",
+    "test:prompt": "node scripts/test_prompt_simulation.js",
+    "test:errors": "node scripts/test_error_handling.js",
+    "validate:workflow": "node scripts/validate_workflow_export.js",
+    "verify:credentials": "node scripts/verify_credentials.js"
+  },
+  "keywords": [
+    "n8n",
+    "ai-agent",
+    "langchain",
+    "groq",
+    "gpt-oss-120b",
+    "weather-assistant",
+    "openweathermap"
+  ],
+  "author": "",
+  "license": "MIT"
+}

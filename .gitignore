@@ -1,0 +1,21 @@
+# Environment and Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# n8n local data
+.n8n/
+n8n_data/
+
+# Node dependencies and logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

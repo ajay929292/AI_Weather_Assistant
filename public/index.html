@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Weather Assistant - Live Chat Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-bg: rgba(30, 41, 59, 0.75);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.35);
+      --accent: #a855f7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --user-bubble: linear-gradient(135deg, #3b82f6, #6366f1);
+      --bot-bubble: rgba(15, 23, 42, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 760px;
+      height: 85vh;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px var(--primary-glow);
+      position: relative;
+    }
+
+    .chat-header {
+      padding: 18px 24px;
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .header-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .settings-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .settings-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      font-family: 'Inter', sans-serif;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      border: 1px solid var(--card-border);
+      border-bottom-left-radius: 4px;
+      color: #f1f5f9;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      border-bottom-right-radius: 4px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .message ul {
+      margin-left: 20px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .message strong {
+      color: #38bdf8;
+    }
+
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 24px;
+      background: rgba(15, 23, 42, 0.4);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chat-input-area {
+      padding: 16px 24px;
+      background: rgba(15, 23, 42, 0.8);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      gap: 12px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border: none;
+      color: white;
+      padding: 0 22px;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .send-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.02);
+    }
+
+    /* Settings Modal */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border: none;
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="header-info">
+        <div class="header-icon">🌦️</div>
+        <div>
+          <div class="header-title">AI Weather Assistant</div>
+          <div class="header-subtitle">Groq (gpt-oss-120b) + OpenWeatherMap</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="settings-btn" onclick="openSettings()">⚙️ API Keys</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="messagesContainer">
+      <div class="message bot">
+        Hello! I'm your <strong>AI Weather Assistant</strong>. Ask me about the weather in any city around the world! 🌤️
+        <br/><br/>
+        <em>💡 Tip: Click <strong>⚙️ API Keys</strong> at the top right to configure your free Groq and OpenWeatherMap keys.</em>
+      </div>
+    </div>
+
+    <div class="quick-chips">
+      <div class="chip" onclick="sendQuickPrompt('What is the weather in Mumbai?')">📍 Mumbai</div>
+      <div class="chip" onclick="sendQuickPrompt('Tell me the weather in London, UK')">📍 London, UK</div>
+      <div class="chip" onclick="sendQuickPrompt('What is the temperature in Tokyo?')">📍 Tokyo</div>
+      <div class="chip" onclick="sendQuickPrompt('Weather in New York in Fahrenheit')">📍 New York (°F)</div>
+    </div>
+
+    <form class="chat-input-area" id="chatForm" onsubmit="handleFormSubmit(event)">
+      <input 
+        type="text" 
+        id="userInput" 
+        class="chat-input" 
+        placeholder="Ask about weather in any city (e.g. Weather in Bangalore)..." 
+        autocomplete="off"
+      />
+      <button type="submit" class="send-btn" id="sendButton">
+        Send
+      </button>
+    </form>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">⚙️ Configure API Credentials</div>
+          <button class="close-btn" onclick="closeSettings()">&times;</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Groq API Key (Free at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--primary)">console.groq.com</a>):</label>
+          <input type="password" id="modalGroqKey" class="form-input" placeholder="gsk_..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">OpenWeatherMap API Key (Free at <a href="https://openweathermap.org/api" target="_blank" style="color:var(--primary)">openweathermap.org</a>):</label>
+          <input type="password" id="modalWeatherKey" class="form-input" placeholder="32-character hex key..." />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
+          <button class="btn-primary" onclick="saveSettings()">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messagesContainer = document.getElementById('messagesContainer');
+    const userInput = document.getElementById('userInput');
+    const settingsModal = document.getElementById('settingsModal');
+    const modalGroqKey = document.getElementById('modalGroqKey');
+    const modalWeatherKey = document.getElementById('modalWeatherKey');
+
+    // Load stored keys on startup
+    window.addEventListener('DOMContentLoaded', () => {
+      modalGroqKey.value = localStorage.getItem('GROQ_API_KEY') || '';
+      modalWeatherKey.value = localStorage.getItem('OPENWEATHER_API_KEY') || '';
+    });
+
+    function openSettings() {
+      settingsModal.style.display = 'flex';
+    }
+
+    function closeSettings() {
+      settingsModal.style.display = 'none';
+    }
+
+    async function saveSettings() {
+      const groqKey = modalGroqKey.value.trim();
+      const weatherKey = modalWeatherKey.value.trim();
+
+      if (groqKey) localStorage.setItem('GROQ_API_KEY', groqKey);
+      if (weatherKey) localStorage.setItem('OPENWEATHER_API_KEY', weatherKey);
+
+      try {
+        await fetch('/api/save-keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ groqKey, weatherKey })
+        });
+      } catch (e) {
+        // local storage fallback
+      }
+
+      closeSettings();
+      appendMessage('✔ **API Keys saved successfully!** You can now ask any weather question.', 'bot');
+    }
+
+    function appendMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+      
+      let formattedText = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>')
+        .replace(/^- (.*)/gm, '<li>$1</li>');
+        
+      if (formattedText.includes('<li>')) {
+        formattedText = formattedText.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      }
+
+      msgDiv.innerHTML = formattedText;
+      messagesContainer.appendChild(msgDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      appendMessage(text, 'user');
+      userInput.value = '';
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'message bot';
+      loadingDiv.id = 'loadingMsg';
+      loadingDiv.innerHTML = '<em>Consulting meteorological sensors... 🛰️</em>';
+      messagesContainer.appendChild(loadingDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      const groqKey = localStorage.getItem('GROQ_API_KEY') || '';
+      const weatherKey = localStorage.getItem('OPENWEATHER_API_KEY') || '';
+
+      try {
+        let response;
+        try {
+          response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'X-Groq-Key': groqKey,
+              'X-Weather-Key': weatherKey
+            },
+            body: JSON.stringify({ chatInput: text, groqKey, weatherKey })
+          });
+        } catch (localErr) {
+          response = await fetch('http://localhost:5678/webhook/weather-assistant-chat/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chatInput: text, sessionId: 'web-session-01' })
+          });
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        loadingDiv.remove();
+        appendMessage(data.output || data.message || JSON.stringify(data), 'bot');
+      } catch (err) {
+        loadingDiv.remove();
+        appendMessage(`⚠️ <strong>Could not reach server:</strong> Please make sure <code>npm run serve</code> is running. Click <strong>⚙️ API Keys</strong> to enter your API credentials.`, 'bot');
+      }
+    }
+
+    function sendQuickPrompt(promptText) {
+      userInput.value = promptText;
+      handleFormSubmit(new Event('submit'));
+    }
+  </script>
+</body>
+</html>

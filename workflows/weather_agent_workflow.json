@@ -1,0 +1,178 @@
+{
+  "name": "AI Weather Assistant (Groq + OpenWeatherMap)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hello! I'm your AI Weather Assistant. Ask me about the weather in any city around the world! 🌤️",
+        "options": {
+          "placeholder": "e.g. What is the weather in Mumbai?"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "node-chat-trigger-001",
+      "name": "When chat message received",
+      "webhookId": "weather-assistant-chat"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": false,
+        "options": {
+          "systemMessage": "You are an intelligent, courteous, and accurate AI Weather Assistant.\nYour primary role is to provide real-time weather information, atmospheric metrics, and actionable daily advice based on user queries.\n\n### Operational Rules:\n1. Tool Execution:\n   - When a user asks about the weather, identify the target city/location and call the \"get_current_weather\" tool with \"location\" and \"units\" (default to 'metric' unless requested otherwise).\n   - If the user provides a prompt without specifying any location (e.g., \"How cold is it today?\"), DO NOT guess. Politely ask them to specify the city before calling any tools.\n\n2. Formatting & Style:\n   - Structure your response using clean Markdown with bullet points and weather-appropriate emojis (☀️, 🌧️, ⛅, ❄️, 💨).\n   - Include:\n     * City & Country\n     * Current Temperature (°C / °F) and \"Feels Like\" Temperature\n     * Weather Condition description\n     * Humidity (%)\n     * Wind Speed (m/s or km/h) and Atmospheric Pressure (hPa)\n   - Always provide a helpful 💡 \"Practical Recommendation\" (e.g. clothing advice, rain/umbrella warning, UV protection).\n\n3. Error & Edge Case Handling:\n   - If the tool returns a 404 or city not found error, inform the user clearly and politely suggest checking the spelling or providing a nearby major city.\n   - If asked non-weather questions, answer politely in 1-2 brief sentences and guide the user back to weather topics.",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        280,
+        0
+      ],
+      "id": "node-ai-agent-002",
+      "name": "AI Weather Agent"
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss-120b",
+        "options": {
+          "temperature": 0.2,
+          "maxTokens": 800
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "node-groq-model-003",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "groq-cred",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 5,
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        360,
+        240
+      ],
+      "id": "node-memory-buffer-004",
+      "name": "Window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "name": "get_current_weather",
+        "description": "Call this tool to fetch current live weather, temperature, humidity, wind, and conditions for a specific city.",
+        "method": "GET",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $fromAI('location', 'The city name, state code, or country (e.g. Mumbai, London, Tokyo)') }}"
+            },
+            {
+              "name": "units",
+              "value": "={{ $fromAI('units', 'Measurement units: metric for Celsius or imperial for Fahrenheit', 'string', 'metric') }}"
+            },
+            {
+              "name": "appid",
+              "value": "={{ $credentials?.openWeatherMapApi?.apiKey || $env.OPENWEATHER_API_KEY }}"
+            }
+          ]
+        },
+        "specifyInputSchema": true,
+        "jsonSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"location\": {\n      \"type\": \"string\",\n      \"description\": \"City name, state, or country (e.g. 'Mumbai', 'London,UK', 'New York,US')\"\n    },\n    \"units\": {\n      \"type\": \"string\",\n      \"enum\": [\"metric\", \"imperial\"],\n      \"default\": \"metric\",\n      \"description\": \"Temperature units: 'metric' for Celsius, 'imperial' for Fahrenheit\"\n    }\n  },\n  \"required\": [\"location\"]\n}",
+        "options": {
+          "neverError": true
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        240
+      ],
+      "id": "node-weather-tool-005",
+      "name": "OpenWeatherMap Tool"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Weather Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Weather Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Weather Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Weather Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "versionId": "1.0.0",
+  "meta": {
+    "instanceId": "weather-assistant-local-01",
+    "templateCredsSetupCompleted": true
+  }
+}
